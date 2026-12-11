@@ -28,6 +28,9 @@ struct PidGains {
 struct PidState {
   float error = 0.0f;
   float integral = 0.0f;
+  float pTerm = 0.0f;
+  float iTerm = 0.0f;
+  float dTerm = 0.0f;
   float output = 0.0f;
   bool fallen = false;
 };
@@ -48,6 +51,9 @@ inline PidGains pidGetGains() {
 inline void pidReset() {
   _pidState.error = 0.0f;
   _pidState.integral = 0.0f;
+  _pidState.pTerm = 0.0f;
+  _pidState.iTerm = 0.0f;
+  _pidState.dTerm = 0.0f;
   _pidState.output = 0.0f;
   _pidState.fallen = false;
 }
@@ -69,6 +75,9 @@ inline float pidCompute(float targetAngle, float currentAngle, float gyroRate, f
   // Safety cutoff jika robot terjatuh melewati batas sudut aman
   if (fabsf(currentAngle) > PID_FALL_ANGLE_DEG) {
     _pidState.integral = 0.0f;
+    _pidState.pTerm = 0.0f;
+    _pidState.iTerm = 0.0f;
+    _pidState.dTerm = 0.0f;
     _pidState.output = 0.0f;
     _pidState.fallen = true;
     return 0.0f;
@@ -87,9 +96,11 @@ inline float pidCompute(float targetAngle, float currentAngle, float gyroRate, f
   );
 
   // Derivative-on-measurement memakai gyroRate langsung (bebas noise & bebas derivative kick)
-  float out = (_pidGains.kp * _pidState.error)
-            + _pidState.integral
-            + (_pidGains.kd * gyroRate);
+  _pidState.pTerm = _pidGains.kp * _pidState.error;
+  _pidState.iTerm = _pidState.integral;
+  _pidState.dTerm = _pidGains.kd * gyroRate;
+
+  float out = _pidState.pTerm + _pidState.iTerm + _pidState.dTerm;
 
   _pidState.output = constrain(out, -PID_OUTPUT_LIMIT, PID_OUTPUT_LIMIT);
   return _pidState.output;

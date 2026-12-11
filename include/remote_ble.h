@@ -10,7 +10,7 @@
 // Konfigurasi BLE UART (Kompatibel dengan Bluetooth Electronics - mode BLE)
 // ============================================================================
 #ifndef BLE_DEVICE_NAME
-  #define BLE_DEVICE_NAME "SBR_KelompokX"
+  #define BLE_DEVICE_NAME "TUNGTUNGTURBO"
 #endif
 
 #ifndef BLE_FAILSAFE_MS
@@ -24,6 +24,8 @@
 static portMUX_TYPE _bleMux = portMUX_INITIALIZER_UNLOCKED;
 static RemoteCommand _bleCmd;
 static String _bleRxBuffer = "";
+static String _blePendingTune = "";
+static BLECharacteristic* _bleTxChar = nullptr;
 static bool _bleClientConnected = false;
 static bool _bleRestartAdvPending = false;
 static unsigned long _bleDisconnectMs = 0;
@@ -84,6 +86,12 @@ static void _parseBlePacket(const String& pkt) {
     _bleCmd.tiltAngleDeg = 0.0f;
     portEXIT_CRITICAL(&_bleMux);
     return;
+  }
+
+  // 5. Perintah Tuning & Save PID via BLE (*P+#, *P-#, *I+#, *D+#, *T+#, *SAVE#, *DEF#)
+  char head = pkt.charAt(0);
+  if (pkt == "SAVE" || pkt == "DEF" || head == 'P' || head == 'I' || head == 'D' || head == 'T') {
+    _blePendingTune = pkt;
   }
 
   portEXIT_CRITICAL(&_bleMux);
@@ -149,6 +157,7 @@ inline void remoteInit() {
 
   pChar->addDescriptor(new BLE2902());
   pChar->setCallbacks(new _SbrBleCharCallbacks());
+  _bleTxChar = pChar;
 
   pService->start();
 
@@ -186,4 +195,27 @@ inline RemoteCommand remoteGetCommand() {
   copy = _bleCmd;
   portEXIT_CRITICAL(&_bleMux);
   return copy;
+}
+
+inline bool remotePopTuneCommand(String& outCmd) {
+  bool hasCmd = false;
+  portENTER_CRITICAL(&_bleMux);
+  if (_blePendingTune.length() > 0) {
+    outCmd = _blePendingTune;
+    _blePendingTune = "";
+    hasCmd = true;
+  }
+  portEXIT_CRITICAL(&_bleMux);
+  return hasCmd;
+}
+
+inline void remoteSendText(const char* text) {
+  if (!_bleClientConnected || _bleTxChar == nullptr || text == nullptr) return;
+  size_t len = strlen(text);
+  for (size_t offset = 0; offset < len; offset += 20) {
+    size_t chunk = min((size_t)20, len - offset);
+    _bleTxChar->setValue((uint8_t*)(text + offset), chunk);
+    _bleTxChar->notify();
+    delay(5);
+  }
 }
