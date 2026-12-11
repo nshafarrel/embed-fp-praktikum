@@ -107,7 +107,7 @@ Berikut merupakan daftar kebutuhan komponen aktual yang digunakan dalam pembuata
 
 Blok diagram berikut menunjukkan hubungan antara sistem pemrosesan, sensor, penggerak motor, dan catu daya pada Self-Balancing Robot.
 
-![Block Diagram Self-Balancing Robot](assets/Block-Diagram/Block-Diagram.png)
+![Block Diagram Self-Balancing Robot](assets/Block-Diagram.png)
 
 Secara umum, sistem terdiri dari beberapa bagian utama:
 
@@ -135,7 +135,7 @@ Secara umum, sistem terdiri dari beberapa bagian utama:
 
 Skematik rangkaian menunjukkan hubungan kelistrikan antara ESP32-S3, MPU6050, driver motor L9110, motor DC, serta sistem catu daya.
 
-![Schematics Self-Balancing Robot](assets/Schematics/Schematics.png)
+![Schematics Self-Balancing Robot](assets/Schematics.png)
 
 ### 4.3 Tabel Pinout
 
