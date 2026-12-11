@@ -6,3 +6,6 @@
 /Praktikum
 mapping-final-esp32-s3.md
 FP_Embed_Praktikum.pdf
+include/
+lib/
+.vscode/
