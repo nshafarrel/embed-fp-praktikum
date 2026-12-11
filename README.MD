@@ -107,7 +107,7 @@ Berikut merupakan daftar kebutuhan komponen aktual yang digunakan dalam pembuata
 
 Blok diagram berikut menunjukkan hubungan antara sistem pemrosesan, sensor, penggerak motor, dan catu daya pada Self-Balancing Robot.
 
-![Block Diagram Self-Balancing Robot](assets/Block-Diagram.png)
+![Block Diagram Self-Balancing Robot](assets/Block_Diagram.png)
 
 Secara umum, sistem terdiri dari beberapa bagian utama:
 
